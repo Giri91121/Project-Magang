@@ -69,52 +69,5 @@
             </div>
         </section>
 
-        <!-- Alur Standar Pelayanan (SOP) -->
-        <section class="bg-white rounded-2xl p-8 border border-bone-300 shadow-sm">
-            <div class="border-b border-bone-300 pb-4 mb-6">
-                <span class="text-xs font-bold uppercase tracking-widest text-maroon-700">Standar Operasional Prosedur</span>
-                <h3 class="text-2xl font-black text-slate-900 mt-1">Alur Pengajuan Permohonan Layanan Riset</h3>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">Tahapan resmi pemohon riset untuk mendapatkan rekomendasi dari BRIDA Kota Makassar.</p>
-            </div>
-
-            <div class="grid sm:grid-cols-4 gap-6 relative">
-                <!-- Langkah 1 -->
-                <div class="bg-bone-100 p-5 rounded-xl border border-bone-300 text-center relative">
-                    <div class="w-10 h-10 rounded-full bg-maroon-700 text-white font-bold flex items-center justify-center mx-auto mb-3 shadow">
-                        1
-                    </div>
-                    <h4 class="font-bold text-sm text-slate-900 mb-1">Siapkan Berkas</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Lengkapi surat pengantar instansi/kampus dan proposal riset dalam format PDF.</p>
-                </div>
-
-                <!-- Langkah 2 -->
-                <div class="bg-bone-100 p-5 rounded-xl border border-bone-300 text-center relative">
-                    <div class="w-10 h-10 rounded-full bg-maroon-700 text-white font-bold flex items-center justify-center mx-auto mb-3 shadow">
-                        2
-                    </div>
-                    <h4 class="font-bold text-sm text-slate-900 mb-1">Registrasi Portal</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Masuk menggunakan akun Google Anda dan ajukan permohonan melalui Dashboard.</p>
-                </div>
-
-                <!-- Langkah 3 -->
-                <div class="bg-bone-100 p-5 rounded-xl border border-bone-300 text-center relative">
-                    <div class="w-10 h-10 rounded-full bg-maroon-700 text-white font-bold flex items-center justify-center mx-auto mb-3 shadow">
-                        3
-                    </div>
-                    <h4 class="font-bold text-sm text-slate-900 mb-1">Verifikasi & Telaah</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Tim Verifikator Riset BRIDA memeriksa kesesuaian lokasi dan substansi kajian.</p>
-                </div>
-
-                <!-- Langkah 4 -->
-                <div class="bg-bone-100 p-5 rounded-xl border border-bone-300 text-center relative">
-                    <div class="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center mx-auto mb-3 shadow">
-                        4
-                    </div>
-                    <h4 class="font-bold text-sm text-slate-900 mb-1">Terbit Rekomendasi</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Surat Rekomendasi Penelitian resmi ber-QR Code dapat langsung diunduh & dicetak.</p>
-                </div>
-            </div>
-        </section>
-
     </main>
 @endsection

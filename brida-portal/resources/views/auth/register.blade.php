@@ -27,7 +27,7 @@
 
         <div class="p-4 rounded-2xl bg-bone-100 border border-bone-300 text-left space-y-2 text-xs text-slate-600">
             <p class="leading-relaxed">
-                Dengan mendaftar menggunakan Google, akun Anda otomatis mendapatkan hak akses sebagai <strong>User</strong> untuk mengajukan permohonan surat rekomendasi penelitian dan berdiskusi pada artikel berita.
+                Dengan mendaftar menggunakan Google, akun Anda otomatis mendapatkan hak akses sebagai <strong>User</strong> untuk berdiskusi dan memberikan komentar pada artikel berita.
             </p>
         </div>
 

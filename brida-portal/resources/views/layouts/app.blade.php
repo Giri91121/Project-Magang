@@ -67,8 +67,9 @@
                 <div class="flex-1 overflow-y-auto py-6 px-4 space-y-6">
                     @php
                         $currentUser = Auth::user();
+                        $superAdminEmailCfg = strtolower(trim((string) config('services.superadmin_email', '')));
+                        $isSuperAdmin = $currentUser->hasRole('SuperAdmin') || ($superAdminEmailCfg !== '' && strtolower($currentUser->email) === $superAdminEmailCfg);
                         $isAdmin = $currentUser->hasRole('Admin');
-                        $canVerifRiset = $currentUser->hasRole(['Admin', 'verif_riset']);
                         $canVerifBerita = $currentUser->hasRole(['Admin', 'verif_berita']);
                         $allRolesLabel = implode(', ', $currentUser->getRoleNames()->toArray());
                     @endphp
@@ -178,9 +179,15 @@
                             </div>
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-slate-900 truncate">{{ Auth::user()->name }}</p>
-                                <span class="text-[10px] text-maroon-700 font-semibold block truncate" title="{{ $allRolesLabel }}">
-                                    {{ $allRolesLabel ?: 'User' }}
-                                </span>
+                                @if($isSuperAdmin)
+                                    <span class="text-[10px] text-purple-700 font-bold inline-flex items-center gap-1 truncate">
+                                        <i class="fa-solid fa-gem text-[9px]"></i> SuperAdmin
+                                    </span>
+                                @else
+                                    <span class="text-[10px] text-maroon-700 font-semibold block truncate" title="{{ $allRolesLabel }}">
+                                        {{ $allRolesLabel ?: 'User' }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
@@ -217,24 +224,31 @@
 
                     <!-- Menu Kanan Topbar (Notifikasi, Peran & Sub-Role, Profil Dropdown) -->
                     <div class="flex items-center gap-2">
-                        @php
-                            $mainRoleBadge = $isAdmin ? 'Admin' : 'User';
-                            $subRolesTop = $currentUser->getRoleNames()->reject(fn($r) => in_array($r, ['Admin', 'User']));
-                        @endphp
-                        
-                        <!-- Lencana Role Utama -->
-                        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border {{ $isAdmin ? 'bg-rose-50 text-maroon-700 border-rose-200' : 'bg-bone-100 text-slate-700 border-bone-300' }}">
-                            <i class="fa-solid {{ $isAdmin ? 'fa-crown' : 'fa-user' }} text-[10px]"></i>
-                            <span>{{ $mainRoleBadge }}</span>
-                        </span>
+                        @if($isSuperAdmin)
+                            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border bg-purple-50 text-purple-700 border-purple-200">
+                                <i class="fa-solid fa-gem text-[10px]"></i>
+                                <span>SuperAdmin</span>
+                            </span>
+                        @else
+                            @php
+                                $mainRoleBadge = $isAdmin ? 'Admin' : 'User';
+                                $subRolesTop = $currentUser->getRoleNames()->reject(fn($r) => in_array($r, ['Admin', 'User', 'SuperAdmin']));
+                            @endphp
+                            
+                            <!-- Lencana Role Utama -->
+                            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border {{ $isAdmin ? 'bg-rose-50 text-maroon-700 border-rose-200' : 'bg-bone-100 text-slate-700 border-bone-300' }}">
+                                <i class="fa-solid {{ $isAdmin ? 'fa-crown' : 'fa-user' }} text-[10px]"></i>
+                                <span>{{ $mainRoleBadge }}</span>
+                            </span>
 
-                        <!-- Lencana Sub-Role jika ada -->
-                        @foreach($subRolesTop as $sr)
-                        <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">
-                            <i class="fa-solid fa-check-circle text-[9px]"></i>
-                            <span>{{ $sr }}</span>
-                        </span>
-                        @endforeach
+                            <!-- Lencana Sub-Role jika ada -->
+                            @foreach($subRolesTop as $sr)
+                            <span class="hidden md:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">
+                                <i class="fa-solid fa-check-circle text-[9px]"></i>
+                                <span>{{ $sr }}</span>
+                            </span>
+                            @endforeach
+                        @endif
 
                         <!-- Tombol Lonceng Notifikasi Terintegrasi Database -->
                         <div class="relative" x-data="{ notifDropdownOpen: false }">

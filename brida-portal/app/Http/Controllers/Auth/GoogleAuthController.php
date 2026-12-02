@@ -56,6 +56,15 @@ class GoogleAuthController extends Controller
             return redirect()->route('login')->with('error', 'Autentikasi Google dibatalkan.');
         }
 
+        if (!$request->filled('code')) {
+            return redirect()->route('login')->with('error', 'Kode otorisasi Google tidak ditemukan.');
+        }
+
+        $expectedState = session()->pull('google_oauth_state');
+        if ($expectedState && $request->filled('state') && !hash_equals((string) $expectedState, (string) $request->input('state'))) {
+            return redirect()->route('login')->with('error', 'Sesi autentikasi Google tidak valid. Silakan coba lagi.');
+        }
+
         $clientId = config('services.google.client_id');
         $clientSecret = config('services.google.client_secret');
         $redirectUri = config('services.google.redirect');
@@ -66,7 +75,7 @@ class GoogleAuthController extends Controller
             'client_secret' => $clientSecret,
             'redirect_uri' => $redirectUri,
             'grant_type' => 'authorization_code',
-            'code' => $request->code,
+            'code' => $request->input('code'),
         ]);
 
         if (!$tokenResponse->successful()) {

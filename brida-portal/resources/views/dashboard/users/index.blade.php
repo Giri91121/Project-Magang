@@ -141,8 +141,8 @@
                             <td class="py-3.5 px-4 align-middle">
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     @if($isSuperAdmin)
-                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap">
-                                            <i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> SuperAdmin
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-300 whitespace-nowrap">
+                                            <i class="fa-solid fa-gem mr-1 text-[10px]"></i> SuperAdmin
                                         </span>
                                     @elseif($isAdmin)
                                         <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-maroon-800 border border-rose-300 whitespace-nowrap">

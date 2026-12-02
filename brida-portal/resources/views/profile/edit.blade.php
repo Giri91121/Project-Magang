@@ -2,7 +2,7 @@
     @php
         $roles = $user->getRoleNames();
         $primaryRole = $user->hasRole('SuperAdmin') ? 'SuperAdmin' : ($user->hasRole('Admin') ? 'Admin' : 'User');
-        $subRoles = $roles->reject(fn($r) => in_array($r, ['Admin', 'User']))->values()->all();
+        $subRoles = $roles->reject(fn($r) => in_array($r, ['Admin', 'User', 'SuperAdmin']))->values()->all();
     @endphp
 
     <div class="space-y-6" x-data="{ editOpen: false }">
@@ -26,14 +26,20 @@
                     <div class="min-w-0 space-y-2">
                         <h1 class="text-xl sm:text-2xl font-black text-slate-900 truncate">{{ $user->name }}</h1>
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                            <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-maroon-700">
-                                {{ strtoupper($primaryRole) }}
-                            </span>
-                            @foreach($subRoles as $sr)
-                                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
-                                    {{ $sr }}
+                            @if($primaryRole === 'SuperAdmin')
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700">
+                                    <i class="fa-solid fa-gem text-[10px]"></i> SuperAdmin
                                 </span>
-                            @endforeach
+                            @else
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-maroon-700">
+                                    {{ strtoupper($primaryRole) }}
+                                </span>
+                                @foreach($subRoles as $sr)
+                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
+                                        {{ $sr }}
+                                    </span>
+                                @endforeach
+                            @endif
                         </div>
                     </div>
                 </div>

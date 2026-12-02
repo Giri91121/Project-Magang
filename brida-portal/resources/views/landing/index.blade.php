@@ -88,41 +88,89 @@
                     ];
                 @endphp
 
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">
-                    @for($l = 1; $l <= 4; $l++)
-                    @php
-                        $lName = $portalSettings["leader_{$l}_name"] ?? $defaultLeaders[$l]['name'];
-                        $lTitle = $portalSettings["leader_{$l}_title"] ?? $defaultLeaders[$l]['title'];
-                        $lPhoto = $portalSettings["leader_{$l}_photo"] ?? '';
-                    @endphp
-                    <div class="bg-white rounded-2xl border border-bone-300 overflow-hidden shadow-sm hover:shadow-lg hover:border-maroon-700/50 transition group flex flex-col">
-                        <!-- Bingkai Foto Formal Potret 3:4 -->
-                        <div class="relative aspect-[3/4] bg-gradient-to-b from-bone-200 to-bone-100 overflow-hidden flex items-end justify-center">
-                            @if(!empty($lPhoto))
-                                <img src="{{ $lPhoto }}" alt="{{ $lName }}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500">
-                            @else
-                                <!-- Placeholder Elegan Sebelum Foto Asli Diunggah di Dashboard -->
-                                <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
-                                    <div class="w-20 h-20 rounded-full bg-bone-300/70 flex items-center justify-center text-3xl text-maroon-700/60 mb-2">
-                                        <i class="fa-solid fa-user-tie"></i>
+                <div class="space-y-8">
+                    <!-- Tingkat 1: Wali Kota & Wakil Wali Kota -->
+                    <div class="grid grid-cols-2 gap-5 sm:gap-7 max-w-2xl mx-auto">
+                        @for($l = 1; $l <= 2; $l++)
+                        @php
+                            $lName = $portalSettings["leader_{$l}_name"] ?? $defaultLeaders[$l]['name'];
+                            $lTitle = $portalSettings["leader_{$l}_title"] ?? $defaultLeaders[$l]['title'];
+                            $lPhoto = $portalSettings["leader_{$l}_photo"] ?? '';
+                        @endphp
+                        <div class="bg-white rounded-2xl border border-bone-300 overflow-hidden shadow-sm hover:shadow-lg hover:border-maroon-700/50 transition group flex flex-col">
+                            <!-- Bingkai Foto Formal Potret 3:4 -->
+                            <div class="relative aspect-[3/4] bg-gradient-to-b from-bone-200 to-bone-100 overflow-hidden flex items-end justify-center">
+                                @if(!empty($lPhoto))
+                                    <img src="{{ $lPhoto }}" alt="{{ $lName }}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500">
+                                @else
+                                    <!-- Placeholder Elegan Sebelum Foto Asli Diunggah di Dashboard -->
+                                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                                        <div class="w-20 h-20 rounded-full bg-bone-300/70 flex items-center justify-center text-3xl text-maroon-700/60 mb-2">
+                                            <i class="fa-solid fa-user-tie"></i>
+                                        </div>
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Foto {{ $lTitle }}</span>
                                     </div>
-                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Foto {{ $lTitle }}</span>
-                                </div>
-                            @endif
-                            <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
-                        </div>
+                                @endif
+                                <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
+                            </div>
 
-                        <!-- Nama & Jabatan Resmi -->
-                        <div class="p-4 sm:p-5 text-center flex-1 flex flex-col justify-center space-y-1.5 bg-white">
-                            <span class="inline-block mx-auto bg-rose-50 text-maroon-700 border border-rose-200 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                                {{ $lTitle }}
-                            </span>
-                            <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug pt-0.5">
-                                {{ $lName }}
-                            </h3>
+                            <!-- Nama & Jabatan Resmi -->
+                            <div class="p-4 sm:p-5 text-center flex-1 flex flex-col justify-center space-y-1.5 bg-white">
+                                <span class="inline-block mx-auto bg-rose-50 text-maroon-700 border border-rose-200 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                                    {{ $lTitle }}
+                                </span>
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug pt-0.5">
+                                    {{ $lName }}
+                                </h3>
+                            </div>
                         </div>
+                        @endfor
                     </div>
-                    @endfor
+
+                    <!-- Pemisah Hierarki -->
+                    <div class="flex items-center justify-center gap-3 max-w-md mx-auto">
+                        <div class="h-px flex-1 bg-bone-300"></div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-maroon-700">Pimpinan BRIDA Kota Makassar</span>
+                        <div class="h-px flex-1 bg-bone-300"></div>
+                    </div>
+
+                    <!-- Tingkat 2: Kepala Badan & Sekretaris Badan BRIDA -->
+                    <div class="grid grid-cols-2 gap-5 sm:gap-7 max-w-2xl mx-auto">
+                        @for($l = 3; $l <= 4; $l++)
+                        @php
+                            $lName = $portalSettings["leader_{$l}_name"] ?? $defaultLeaders[$l]['name'];
+                            $lTitle = $portalSettings["leader_{$l}_title"] ?? $defaultLeaders[$l]['title'];
+                            $lPhoto = $portalSettings["leader_{$l}_photo"] ?? '';
+                        @endphp
+                        <div class="bg-white rounded-2xl border border-bone-300 overflow-hidden shadow-sm hover:shadow-lg hover:border-maroon-700/50 transition group flex flex-col">
+                            <!-- Bingkai Foto Formal Potret 3:4 -->
+                            <div class="relative aspect-[3/4] bg-gradient-to-b from-bone-200 to-bone-100 overflow-hidden flex items-end justify-center">
+                                @if(!empty($lPhoto))
+                                    <img src="{{ $lPhoto }}" alt="{{ $lName }}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-500">
+                                @else
+                                    <!-- Placeholder Elegan Sebelum Foto Asli Diunggah di Dashboard -->
+                                    <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+                                        <div class="w-20 h-20 rounded-full bg-bone-300/70 flex items-center justify-center text-3xl text-maroon-700/60 mb-2">
+                                            <i class="fa-solid fa-user-tie"></i>
+                                        </div>
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Foto {{ $lTitle }}</span>
+                                    </div>
+                                @endif
+                                <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
+                            </div>
+
+                            <!-- Nama & Jabatan Resmi -->
+                            <div class="p-4 sm:p-5 text-center flex-1 flex flex-col justify-center space-y-1.5 bg-white">
+                                <span class="inline-block mx-auto bg-rose-50 text-maroon-700 border border-rose-200 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                                    {{ $lTitle }}
+                                </span>
+                                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug pt-0.5">
+                                    {{ $lName }}
+                                </h3>
+                            </div>
+                        </div>
+                        @endfor
+                    </div>
                 </div>
 
             </div>

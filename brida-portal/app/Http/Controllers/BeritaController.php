@@ -70,6 +70,8 @@ class BeritaController extends Controller
             'status' => 'required|in:Publikasi,Draft',
         ]);
 
+        $validated['konten'] = $this->sanitizeHtml($validated['konten']);
+
         $this->syncCategoryIfNew($validated['kategori']);
 
         $slug = Str::slug($validated['judul']);
@@ -125,6 +127,8 @@ class BeritaController extends Controller
             'gambar_sampul' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'status' => 'required|in:Publikasi,Draft',
         ]);
+
+        $validated['konten'] = $this->sanitizeHtml($validated['konten']);
 
         $this->syncCategoryIfNew($validated['kategori']);
 
@@ -210,5 +214,14 @@ class BeritaController extends Controller
             }
         }
         return array_values($tags);
+    }
+
+    private function sanitizeHtml(string $html): string
+    {
+        $clean = preg_replace('#<(script|iframe|object|embed|form)\b[^>]*>.*?</\1>#is', '', $html) ?? $html;
+        $clean = preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean) ?? $clean;
+        $clean = preg_replace('/(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2/i', '$1=$2#$2', $clean) ?? $clean;
+
+        return $clean;
     }
 }

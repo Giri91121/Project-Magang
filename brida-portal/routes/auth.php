@@ -16,6 +16,7 @@ Route::middleware('guest')->group(function () {
     // Rute Login & Registrasi Terpadu via Akun Google
     Route::get('auth/google', [GoogleAuthController::class, 'redirectToGoogle'])->name('auth.google');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+    Route::match(['get', 'post'], 'masuk-google', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback.clean');
     Route::post('auth/google/simulate', [GoogleAuthController::class, 'handleSimulatedGoogleLogin'])->name('auth.google.simulate');
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');

@@ -31,8 +31,6 @@
                     $roleName = Auth::user()->getRoleNames()->first() ?? 'Pengguna';
                     $badgeColor = match($roleName) {
                         'Admin' => 'bg-maroon-100 text-maroon-800 border-maroon-300',
-                        'Peneliti' => 'bg-emerald-100 text-emerald-800 border-emerald-300',
-                        'Fasilitator Inovasi' => 'bg-indigo-100 text-indigo-800 border-indigo-300',
                         default => 'bg-amber-100 text-amber-800 border-amber-300',
                     };
                 @endphp

@@ -36,7 +36,7 @@
             </div>
             <div class="flex items-start gap-2.5">
                 <i class="fa-solid fa-shield-halved text-maroon-700 mt-0.5"></i>
-                <span><strong>Aman & Praktis:</strong> Tanpa perlu menghafal kata sandi baru untuk mengajukan izin penelitian maupun berkomentar pada berita.</span>
+                <span><strong>Aman & Praktis:</strong> Tanpa perlu menghafal kata sandi baru untuk masuk ke dashboard maupun berkomentar pada berita.</span>
             </div>
         </div>
 

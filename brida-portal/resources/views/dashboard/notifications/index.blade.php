@@ -13,7 +13,7 @@
                     Pemberitahuan & Riwayat Aktivitas
                 </h1>
                 <p class="text-xs text-slate-500 mt-0.5">
-                    Informasi status pengajuan izin riset, pembaruan inovasi, dan jejak aktivitas akun Anda.
+                    Pemberitahuan sistem, pembaruan konten, dan jejak aktivitas akun Anda.
                 </p>
             </div>
 
@@ -66,7 +66,7 @@
                                 </span>
                             </div>
                             <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                                {{ $data['keterangan'] ?? 'Ada pembaruan status pada berkas Anda.' }}
+                                {{ $data['keterangan'] ?? 'Ada pemberitahuan baru dari sistem.' }}
                             </p>
                             @if(isset($data['url']))
                             <div class="mt-2 flex items-center gap-3">

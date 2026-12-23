@@ -1579,9 +1579,15 @@
                                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-white border border-bone-300 text-slate-500">{{ $docItem['badge'] }}</span>
                             </div>
                             @if(!empty($settings[$docItem['key']]))
-                                <div class="flex items-center justify-between text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl font-semibold">
-                                    <span><i class="fa-solid fa-circle-check mr-1"></i> Sudah Diunggah</span>
-                                    <a href="{{ route('ppid-pelaksana.download', $docItem['doc']) }}" class="underline hover:text-emerald-900">Lihat</a>
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl font-semibold">
+                                        <span class="truncate" title="{{ basename($settings[$docItem['key']]) }}"><i class="fa-solid fa-circle-check mr-1"></i> {{ basename($settings[$docItem['key']]) }}</span>
+                                        <a href="{{ route('ppid-pelaksana.download', $docItem['doc']) }}" class="underline hover:text-emerald-900 shrink-0">Lihat</a>
+                                    </div>
+                                    <label class="inline-flex items-center gap-1.5 text-[11px] text-rose-600 font-semibold cursor-pointer px-1">
+                                        <input type="checkbox" name="hapus_{{ $docItem['key'] }}" value="1" class="rounded border-bone-300 text-rose-600 focus:ring-rose-500">
+                                        <span>Hapus PDF saat ini</span>
+                                    </label>
                                 </div>
                             @else
                                 <div class="text-[11px] text-slate-400 bg-white border border-bone-200 px-2.5 py-1.5 rounded-xl">
@@ -1631,6 +1637,34 @@
     </div>
 
     <script>
+    function validatePpidPdfInput(input) {
+        const feedback = input.parentElement ? input.parentElement.querySelector('.ppid-pdf-feedback') : null;
+        if (!feedback) return;
+        const file = input.files && input.files[0];
+        if (!file) {
+            feedback.classList.add('hidden');
+            feedback.textContent = '';
+            return;
+        }
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        feedback.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'bg-emerald-50', 'text-emerald-700');
+        if (!isPdf) {
+            feedback.classList.add('bg-rose-50', 'text-rose-700');
+            feedback.textContent = 'Format harus PDF! File ini akan ditolak.';
+            input.value = '';
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            feedback.classList.add('bg-rose-50', 'text-rose-700');
+            feedback.textContent = `Ukuran ${sizeMb} MB melebihi batas 10 MB. Silakan kompres PDF terlebih dahulu.`;
+            input.value = '';
+            return;
+        }
+        feedback.classList.add('bg-emerald-50', 'text-emerald-700');
+        feedback.textContent = `Siap diunggah: ${file.name} (${sizeMb} MB)`;
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const forms = document.querySelectorAll('form');
         forms.forEach(form => {

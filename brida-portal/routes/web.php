@@ -9,6 +9,7 @@ use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\RegulasiController;
 use App\Http\Controllers\KomentarBeritaController;
 use App\Http\Controllers\LandingCmsController;
+use App\Http\Controllers\RisetController;
 use App\Http\Controllers\StrukturOrganisasiController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,8 @@ Route::get('/informasi-publik', [HomeController::class, 'informasiPublik'])->nam
 Route::get('/regulasi/download/{id}', [RegulasiController::class, 'download'])->name('regulasi.download');
 Route::get('/berita', [HomeController::class, 'berita'])->name('berita');
 Route::get('/berita/{slug}', [HomeController::class, 'beritaDetail'])->name('berita.detail');
+Route::get('/riset', [RisetController::class, 'index'])->name('riset.index');
+Route::get('/riset/{id}', [RisetController::class, 'show'])->whereNumber('id')->name('riset.show');
 Route::get('/kontak', [HomeController::class, 'kontak'])->name('kontak');
 Route::get('/ppid-pelaksana', [HomeController::class, 'ppidPelaksana'])->name('ppid-pelaksana');
 Route::get('/ppid-pelaksana/download/{doc}', [HomeController::class, 'downloadPpidDoc'])->name('ppid-pelaksana.download');

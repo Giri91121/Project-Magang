@@ -404,5 +404,187 @@
                 reader.readAsDataURL(file);
             });
         </script>
+
+        <!-- Global Client-Side PDF Compression (pdf.js + pdf-lib, dimuat hanya saat tombol Kompres diklik) -->
+        <script>
+            (function () {
+                const MAX_PDF_BYTES = 10 * 1024 * 1024;
+                let libsPromise = null;
+
+                function loadScript(src) {
+                    return new Promise((resolve, reject) => {
+                        const existing = document.querySelector(`script[src="${src}"]`);
+                        if (existing) {
+                            if (existing.dataset.loaded === '1') return resolve();
+                            existing.addEventListener('load', resolve);
+                            existing.addEventListener('error', reject);
+                            return;
+                        }
+                        const s = document.createElement('script');
+                        s.src = src;
+                        s.async = true;
+                        s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+                        s.onerror = () => reject(new Error('Gagal memuat pustaka ' + src));
+                        document.head.appendChild(s);
+                    });
+                }
+
+                function ensurePdfLibs() {
+                    if (!libsPromise) {
+                        libsPromise = Promise.all([
+                            loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'),
+                            loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'),
+                        ]).then(() => {
+                            if (window.pdfjsLib) {
+                                window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+                                    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                            }
+                        });
+                    }
+                    return libsPromise;
+                }
+
+                function getOrCreatePanel(input) {
+                    let panel = input.nextElementSibling;
+                    if (!panel || !panel.classList.contains('pdf-compress-panel')) {
+                        panel = document.createElement('div');
+                        panel.className = 'pdf-compress-panel mt-2 p-2.5 rounded-xl border text-[11px] space-y-2';
+                        input.insertAdjacentElement('afterend', panel);
+                    }
+                    return panel;
+                }
+
+                async function compressPdfFile(file, scale, quality, onProgress) {
+                    await ensurePdfLibs();
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    const outPdf = await window.PDFLib.PDFDocument.create();
+
+                    for (let i = 1; i <= pdfDoc.numPages; i++) {
+                        onProgress(i, pdfDoc.numPages);
+                        const page = await pdfDoc.getPage(i);
+                        const viewport = page.getViewport({ scale });
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.ceil(viewport.width);
+                        canvas.height = Math.ceil(viewport.height);
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        await page.render({ canvasContext: ctx, viewport }).promise;
+
+                        const jpegDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const jpegBytes = await fetch(jpegDataUrl).then(r => r.arrayBuffer());
+                        const jpgImage = await outPdf.embedJpg(jpegBytes);
+                        const origViewport = page.getViewport({ scale: 1 });
+                        const outPage = outPdf.addPage([origViewport.width, origViewport.height]);
+                        outPage.drawImage(jpgImage, { x: 0, y: 0, width: origViewport.width, height: origViewport.height });
+                    }
+
+                    const compressedBytes = await outPdf.save();
+                    const baseName = file.name.replace(/\.pdf$/i, '');
+                    return new File([compressedBytes], `${baseName}-kompres.pdf`, { type: 'application/pdf' });
+                }
+
+                document.addEventListener('change', function (e) {
+                    const input = e.target;
+                    if (!input || !input.matches('input[type="file"]')) return;
+                    const accept = (input.getAttribute('accept') || '').toLowerCase();
+                    if (!accept.includes('pdf')) return;
+                    if (input.dataset.pdfCompressed === '1') {
+                        input.dataset.pdfCompressed = '0';
+                        return;
+                    }
+
+                    const file = input.files && input.files[0];
+                    if (!file) {
+                        const existing = input.nextElementSibling;
+                        if (existing && existing.classList.contains('pdf-compress-panel')) existing.remove();
+                        return;
+                    }
+
+                    const panel = getOrCreatePanel(input);
+                    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                    const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+
+                    if (!isPdf) {
+                        panel.className = 'pdf-compress-panel mt-2 p-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold';
+                        panel.textContent = 'Format file harus PDF!';
+                        input.value = '';
+                        return;
+                    }
+
+                    const maxMb = input.name === 'file_dokumen' ? 15 : 10;
+                    const maxBytes = maxMb * 1024 * 1024;
+                    const overLimit = file.size > maxBytes;
+                    panel.className = overLimit
+                        ? 'pdf-compress-panel mt-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-[11px] space-y-2'
+                        : 'pdf-compress-panel mt-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px] space-y-2';
+
+                    panel.innerHTML = '';
+
+                    const info = document.createElement('div');
+                    info.className = 'font-semibold';
+                    info.textContent = overLimit
+                        ? `Ukuran ${sizeMb} MB melebihi batas ${maxMb} MB. Klik tombol di bawah untuk mengompres di browser.`
+                        : `Siap diunggah: ${file.name} (${sizeMb} MB)`;
+                    panel.appendChild(info);
+
+                    const controls = document.createElement('div');
+                    controls.className = 'flex flex-wrap items-center gap-2';
+
+                    const preset = document.createElement('select');
+                    preset.className = 'text-[11px] rounded-lg border border-bone-300 bg-white px-2 py-1 text-slate-700 font-semibold';
+                    preset.innerHTML = '<option value="medium">Kualitas Sedang</option><option value="small">Ukuran Kecil (Scan)</option>';
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-maroon-700 hover:bg-maroon-800 text-white text-[11px] font-bold transition';
+                    btn.textContent = 'Kompres PDF';
+
+                    const status = document.createElement('span');
+                    status.className = 'text-[11px] font-semibold';
+
+                    btn.addEventListener('click', async () => {
+                        const mode = preset.value;
+                        const scale = mode === 'small' ? 1.1 : 1.4;
+                        const quality = mode === 'small' ? 0.52 : 0.72;
+                        btn.disabled = true;
+                        preset.disabled = true;
+                        status.textContent = 'Memuat alat kompresi...';
+                        try {
+                            const compressed = await compressPdfFile(file, scale, quality, (cur, total) => {
+                                status.textContent = `Mengompres halaman ${cur}/${total}...`;
+                            });
+                            const newMb = (compressed.size / (1024 * 1024)).toFixed(2);
+                            const dt = new DataTransfer();
+                            dt.items.add(compressed);
+                            input.dataset.pdfCompressed = '1';
+                            input.files = dt.files;
+
+                            panel.className = compressed.size > maxBytes
+                                ? 'pdf-compress-panel mt-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-[11px] space-y-2'
+                                : 'pdf-compress-panel mt-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px] space-y-2';
+                            info.textContent = `Selesai dikompres: ${sizeMb} MB → ${newMb} MB (${compressed.name})`;
+                            status.textContent = compressed.size > maxBytes ? `Masih > ${maxMb} MB, coba "Ukuran Kecil".` : 'Siap disimpan!';
+                        } catch (err) {
+                            status.textContent = 'Gagal mengompres PDF: ' + (err.message || 'error tidak diketahui');
+                        } finally {
+                            btn.disabled = false;
+                            preset.disabled = false;
+                        }
+                    });
+
+                    controls.appendChild(preset);
+                    controls.appendChild(btn);
+                    controls.appendChild(status);
+                    panel.appendChild(controls);
+
+                    // Otomatis kompres jika ukuran melebihi batas (10 MB PPID / 15 MB Regulasi)
+                    if (overLimit) {
+                        btn.click();
+                    }
+                });
+            })();
+        </script>
     </body>
 </html>

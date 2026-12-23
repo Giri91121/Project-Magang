@@ -43,4 +43,9 @@ return [
 
     'superadmin_email' => env('SUPERADMIN_EMAIL', ''),
 
+    'sigap' => [
+        'base_url' => rtrim((string) env('SIGAP_API_BASE_URL', 'https://sigap.brida.makassarkota.go.id/api/v1'), '/'),
+        'timeout' => (int) env('SIGAP_API_TIMEOUT', 7),
+    ],
+
 ];

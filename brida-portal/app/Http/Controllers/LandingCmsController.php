@@ -11,6 +11,7 @@ use App\Models\ActivityLog;
 use App\Services\InstagramFeedService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class LandingCmsController extends Controller
 {
@@ -617,6 +618,13 @@ class LandingCmsController extends Controller
             'ppid_renstra_file' => 'nullable|file|mimes:pdf|max:10240',
             'ppid_renja_file' => 'nullable|file|mimes:pdf|max:10240',
             'ppid_lakip_file' => 'nullable|file|mimes:pdf|max:10240',
+        ], [
+            'ppid_renstra_file.mimes' => 'File Renstra harus berformat PDF.',
+            'ppid_renstra_file.max' => 'Ukuran file Renstra maksimal 10 MB.',
+            'ppid_renja_file.mimes' => 'File Renja harus berformat PDF.',
+            'ppid_renja_file.max' => 'Ukuran file Renja maksimal 10 MB.',
+            'ppid_lakip_file.mimes' => 'File Lakip harus berformat PDF.',
+            'ppid_lakip_file.max' => 'Ukuran file Lakip maksimal 10 MB.',
         ]);
 
         $textKeys = [
@@ -642,7 +650,18 @@ class LandingCmsController extends Controller
         );
 
         foreach (['ppid_renstra_file', 'ppid_renja_file', 'ppid_lakip_file'] as $fileKey) {
+            $existingPath = Setting::where('key', $fileKey)->value('value');
+
+            if ($request->boolean('hapus_' . $fileKey) && !empty($existingPath)) {
+                Storage::disk('public')->delete($existingPath);
+                Setting::updateOrCreate(['key' => $fileKey], ['value' => '']);
+                $existingPath = null;
+            }
+
             if ($request->hasFile($fileKey)) {
+                if (!empty($existingPath)) {
+                    Storage::disk('public')->delete($existingPath);
+                }
                 $path = $request->file($fileKey)->store('ppid', 'public');
                 Setting::updateOrCreate(['key' => $fileKey], ['value' => $path]);
             }
